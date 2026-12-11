@@ -5,17 +5,17 @@ window.LC_APPS = {
   biology: {
     name: "Leaving Cert Biology Q&A",
     ios: "https://apps.apple.com/ie/app/leaving-cert-biology-q-a-2027/id1199370220",
-    android: ""
+    android: "https://play.google.com/store/apps/details?id=com.leavingcertapps.biology"
   },
   business: {
     name: "Leaving Cert Business Q&A",
     ios: "https://apps.apple.com/ie/app/leaving-cert-business-2027/id1205268936",
-    android: ""
+    android: "https://play.google.com/store/apps/details?id=com.leavingcertapps.business"
   },
   chemistry: {
     name: "Leaving Cert Chemistry Q&A",
     ios: "https://apps.apple.com/ie/app/leaving-cert-chemistry-2027/id1233441133",
-    android: ""
+    android: "https://play.google.com/store/apps/details?id=com.leavingcertapps.chemistry"
   },
   economics: {
     name: "Leaving Cert Economics Q&A",
@@ -35,7 +35,7 @@ window.LC_APPS = {
   german: {
     name: "Leaving Cert German Q&A",
     ios: "https://apps.apple.com/ie/app/leaving-cert-german-2027/id6836967326",
-    android: ""
+    android: "https://play.google.com/store/apps/details?id=com.leavingcertapps.german"
   },
   history: {
     name: "Leaving Cert History Q&A",
