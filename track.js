@@ -1,30 +1,32 @@
-// Counts page visits and store clicks in GoatCounter (no cookies).
-// See the numbers at https://<LC_STATS_CODE>.goatcounter.com
-// Load this before smartlink.js: phones are redirected to the store straight away,
-// so each count is sent with sendBeacon, which finishes even after the page is left.
+// Counts page visits and store opens in Ahrefs Web Analytics (no cookies). Load after apps.js and before smartlink.js.
 (function () {
-  // The "code" chosen when signing up at goatcounter.com. Empty = tracking off.
-  var LC_STATS_CODE = "leavingcertapps";
-  var LIVE_HOST = /^(www\.)?leavingcertapps\.ie$/;
+  var MAX_WAIT = 1500; // ms: the longest a visitor is held back so that their visit can be counted
+  var live = /^(www\.)?leavingcertapps\.ie$/.test(location.hostname);
+  if (!window.LC_AHREFS_KEY || !live) return; // smartlink.js then goes straight to the store
 
-  function send(path, title, isEvent) {
-    try {
-      if (!LC_STATS_CODE || !LIVE_HOST.test(location.hostname) || navigator.webdriver) return;
-      var q = "?p=" + encodeURIComponent(path) + "&t=" + encodeURIComponent(title) +
-        "&r=" + encodeURIComponent(document.referrer) + "&s=" + screen.width +
-        "&q=" + encodeURIComponent(location.search) +
-        (isEvent ? "&e=true" : "") + "&rnd=" + Math.random().toString(36).slice(2, 7);
-      navigator.sendBeacon("https://" + LC_STATS_CODE + ".goatcounter.com/count" + q);
-    } catch (e) { /* tracking must never stop the link from working */ }
-  }
+  var ready = false, failed = false, waiting = [];
+  function settle() { waiting.splice(0).forEach(function (f) { f(); }); }
 
-  var id = window.LC_APP_ID;
-  var app = (window.LC_APPS || {})[id] || {};
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://analytics.ahrefs.com/analytics.js"; // sends the page visit by itself when it loads
+  s.setAttribute("data-key", window.LC_AHREFS_KEY);
+  s.setAttribute("data-no-link-click", ""); // store_open below covers the buttons, so don't count them twice
+  s.onload = function () { ready = true; settle(); };
+  s.onerror = function () { failed = true; settle(); };
+  document.head.appendChild(s);
 
-  // store is "app-store" or "google-play"
-  window.LC_TRACK_STORE = function (store) {
-    send(store + "/" + id, (app.name || id) + " → " + (store === "app-store" ? "App Store" : "Google Play"), true);
+  // store is "app-store" or "google-play". go() is called once: when the count is sent, or after MAX_WAIT.
+  window.LC_TRACK_STORE = function (store, go) {
+    var gone = false;
+    function leave() { if (!gone) { gone = true; go(); } }
+    setTimeout(leave, MAX_WAIT);
+    function count() {
+      if (gone) return;
+      if (failed || !window.AhrefsAnalytics) return leave();
+      try { window.AhrefsAnalytics.sendEvent("store_open", { props: { app: window.LC_APP_ID, store: store }, callback: leave }); }
+      catch (e) { leave(); }
+    }
+    if (ready || failed) count(); else waiting.push(count);
   };
-
-  send(id ? "/" + id + "/" : "/", app.name || document.title, false);
 })();

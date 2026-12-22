@@ -9,13 +9,14 @@ iPhone/iPad go to the App Store, Android goes to Google Play (or a "coming soon"
 
 ## Visitor stats
 
-`track.js` counts visits in [GoatCounter](https://www.goatcounter.com) (no cookies). Dashboard: https://leavingcertapps.goatcounter.com
+`track.js` counts visits in [Ahrefs Web Analytics](https://app.ahrefs.com/web-analytics) (free up to 1 million events a month, no cookies).
 
-- `/biology/` etc.: how many times that app's link was opened, per day.
-- `app-store/biology`, `google-play/biology`: how many of those went on to the store. iPhones go automatically; on a computer it's a button click.
-- To tell sources apart, share a link with a tag, e.g. `https://leavingcertapps.ie/biology/?utm_campaign=tiktok`; it shows under Campaigns.
+- **Pages:** `/biology/` etc. is how many times that app's link was opened.
+- **`store_open` event:** how many of those went on to the store, with the app's page and an `app` and `store` property. iPhones go automatically; on a computer it's a button click. In Ahrefs it has to be added once under Tracked events > New event > Custom event.
+- iPhones are held on the page until the count is sent, for 1.5 seconds at most.
+- To tell sources apart, share a link with a tag, e.g. `https://leavingcertapps.ie/biology/?utm_campaign=tiktok`.
 - It can't see a link that was sent but never opened.
-- The GoatCounter site code is `LC_STATS_CODE` at the top of `track.js`.
+- The site's key is `LC_AHREFS_KEY` at the top of `apps.js`.
 
 ## Referral discount (WhatsApp share)
 

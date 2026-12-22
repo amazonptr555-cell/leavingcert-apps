@@ -7,8 +7,8 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS reports as a Mac
   var isAndroid = /Android/i.test(ua);
 
-  if (isIOS && app.ios) { track("app-store"); window.location.replace(app.ios); return; }
-  if (isAndroid && app.android) { track("google-play"); window.location.replace(app.android); return; }
+  if (isIOS && app.ios) { leave("app-store", app.ios); }
+  if (isAndroid && app.android) { leave("google-play", app.android); }
 
   document.documentElement.className = isAndroid ? "android" : (isIOS ? "ios" : "desktop");
   document.addEventListener("DOMContentLoaded", function () {
@@ -16,14 +16,20 @@
     setButton("android", app.android, "Android: coming soon", "google-play");
   });
 
-  function track(store) {
-    if (window.LC_TRACK_STORE) window.LC_TRACK_STORE(store); // from track.js
+  // Counts the visit (track.js), then goes to the store. Goes straight there if tracking is off.
+  function leave(store, url) {
+    function go() { window.location.replace(url); }
+    if (window.LC_TRACK_STORE) window.LC_TRACK_STORE(store, go); else go();
   }
 
   function setButton(id, url, comingSoon, store) {
     var a = document.getElementById(id);
     if (!a) return;
-    if (url) { a.href = url; a.addEventListener("click", function () { track(store); }); }
+    if (url) { a.href = url; a.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !window.LC_TRACK_STORE) return; // new tab: the page stays open
+      e.preventDefault();
+      window.LC_TRACK_STORE(store, function () { window.location.href = url; });
+    }); }
     else { a.textContent = comingSoon; a.removeAttribute("href"); a.className += " off"; }
   }
 })();
