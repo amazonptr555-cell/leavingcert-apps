@@ -25,6 +25,7 @@ TEMPLATE = """<!doctype html>
 <link rel="stylesheet" href="../style.css">
 <script>window.LC_APP_ID = "{slug}";</script>
 <script src="../apps.js"></script>
+<script src="../track.js"></script>
 <script src="../smartlink.js"></script>
 </head>
 <body>
