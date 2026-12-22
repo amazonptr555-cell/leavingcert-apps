@@ -15,6 +15,7 @@ The Worker also serves the private stats page, at the address in `LC_STATS_URL` 
 - It counts opens, not people: someone who opens a link twice counts twice. A link that was sent but never opened isn't counted.
 - **New app:** also add its folder name to `NAMES` in `worker/index.js` and redeploy.
 - **Forgot the password:** delete the `password` row in the `settings` table, give the Worker a new `SETUP_CODE` secret, then open `<stats address>/#setup=<code>`.
+- **Where it runs:** Worker `link-stats` and D1 database `link-stats`, on Cloudflare's free plan. Bindings are listed at the top of `worker/index.js`; `schema.sql` creates the tables.
 
 ## Referral discount (WhatsApp share)
 

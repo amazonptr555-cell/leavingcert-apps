@@ -1,5 +1,5 @@
 // Where track.js sends its counts: the Cloudflare Worker in worker/. Empty = no counting.
-window.LC_STATS_URL = "";
+window.LC_STATS_URL = "https://link-stats.leavingcertapps.workers.dev";
 
 // One entry per app. The key is the folder name in the link,
 // e.g. https://leavingcertapps.ie/biology/
