@@ -16,7 +16,7 @@ iPhone/iPad go to the App Store, Android goes to Google Play (or a "coming soon"
 - iPhones are held on the page until the count is sent, for 1.5 seconds at most.
 - To tell sources apart, share a link with a tag, e.g. `https://leavingcertapps.ie/biology/?utm_campaign=tiktok`.
 - It can't see a link that was sent but never opened.
-- The site's key is `LC_AHREFS_KEY` at the top of `apps.js`.
+- The site's key is `LC_AHREFS_KEY` at the top of `apps.js`, and again in the script tag in `index.html`.
 
 ## Referral discount (WhatsApp share)
 

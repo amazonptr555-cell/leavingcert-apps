@@ -1,5 +1,5 @@
 // The data-key from Ahrefs Web Analytics (the site's tracking script), used by track.js. Not a secret. Empty = tracking off.
-window.LC_AHREFS_KEY = "";
+window.LC_AHREFS_KEY = "3WQPCvFYEaO2u19xSHXAIg";
 
 // One entry per app. The key is the folder name in the link,
 // e.g. https://leavingcertapps.ie/biology/
