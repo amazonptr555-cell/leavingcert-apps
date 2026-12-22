@@ -1,5 +1,5 @@
-// The data-key from Ahrefs Web Analytics (the site's tracking script), used by track.js. Not a secret. Empty = tracking off.
-window.LC_AHREFS_KEY = "3WQPCvFYEaO2u19xSHXAIg";
+// Where track.js sends its counts: the Cloudflare Worker in worker/. Empty = no counting.
+window.LC_STATS_URL = "";
 
 // One entry per app. The key is the folder name in the link,
 // e.g. https://leavingcertapps.ie/biology/

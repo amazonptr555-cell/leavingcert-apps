@@ -9,14 +9,12 @@ iPhone/iPad go to the App Store, Android goes to Google Play (or a "coming soon"
 
 ## Visitor stats
 
-`track.js` counts visits in [Ahrefs Web Analytics](https://app.ahrefs.com/web-analytics) (free up to 1 million events a month, no cookies).
+`track.js` tells a small Cloudflare Worker (`worker/`) which link was opened. It adds one to that app's total for the day and stores nothing about the visitor.
+The Worker also serves the private stats page, at the address in `LC_STATS_URL` in `apps.js`. Only someone with the password can read the numbers.
 
-- **Pages:** `/biology/` etc. is how many times that app's link was opened.
-- **`store_open` event:** how many of those went on to the store, with the app's page and an `app` and `store` property. iPhones go automatically; on a computer it's a button click. In Ahrefs it has to be added once under Tracked events > New event > Custom event.
-- iPhones are held on the page until the count is sent, for 1.5 seconds at most.
-- To tell sources apart, share a link with a tag, e.g. `https://leavingcertapps.ie/biology/?utm_campaign=tiktok`.
-- It can't see a link that was sent but never opened.
-- The site's key is `LC_AHREFS_KEY` at the top of `apps.js`, and again in the script tag in `index.html`.
+- It counts opens, not people: someone who opens a link twice counts twice. A link that was sent but never opened isn't counted.
+- **New app:** also add its folder name to `NAMES` in `worker/index.js` and redeploy.
+- **Forgot the password:** delete the `password` row in the `settings` table, give the Worker a new `SETUP_CODE` secret, then open `<stats address>/#setup=<code>`.
 
 ## Referral discount (WhatsApp share)
 
