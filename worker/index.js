@@ -1,9 +1,10 @@
 // Cloudflare Worker: counts how often each leavingcertapps.ie link is opened, and shows the totals to the owner only.
-// Bindings: DB (D1, see schema.sql), PEPPER (secret), SETUP_CODE (secret, works once, to choose the password).
+// Bindings: DB (D1, see schema.sql), PEPPER (secret), SETUP_CODE (secret, works once, to choose the password),
+// HITS (rate limit, 100 a minute) and TRIES (rate limit, 10 a minute), both per IP address. The address is never stored.
 const SITE = /^https:\/\/(www\.)?leavingcertapps\.ie$/;
 const NAMES = { biology: "Biology", business: "Business", chemistry: "Chemistry", economics: "Economics", french: "French", geography: "Geography", german: "German", history: "History", "home-economics": "Home Economics", spanish: "Spanish", home: "Home page" };
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|headless|lighthouse|curl|wget|python|monitor/i;
-const SESSION_DAYS = 400, MAX_FAILURES = 20, FAILURE_WINDOW = 15 * 60e3, MIN_PASSWORD = 8;
+const SESSION_DAYS = 400, MAX_FAILURES = 20, FAILURE_WINDOW = 15 * 60e3, MIN_PASSWORD = 10;
 
 export default {
   async fetch(req, env) {
@@ -14,6 +15,7 @@ export default {
       if (route === "GET /stats") return await stats(req, env, url);
       // The rest change something, so they must come from this page itself.
       if (req.method === "POST" && origin !== url.origin) return json(403, { error: "forbidden" });
+      if ((route === "POST /setup" || route === "POST /login") && !(await allowed(env.TRIES, req))) return json(429, { error: "Too many tries. Wait a minute." });
       if (route === "POST /setup") return await setup(req, env);
       if (route === "POST /login") return await login(req, env);
       if (route === "POST /logout") {
@@ -44,11 +46,14 @@ async function body(req) {
 async function hit(req, env, origin) {
   const { app } = await body(req);
   if (!SITE.test(origin || "") || !Object.hasOwn(NAMES, app)) return new Response(null, { status: 400 });
+  if (!(await allowed(env.HITS, req))) return new Response(null, { status: 429 });
   if (!BOT.test(req.headers.get("User-Agent") || "bot")) {
     await env.DB.prepare("INSERT INTO opens (day, app, n) VALUES (?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1").bind(today(), app).run();
   }
   return new Response(null, { status: 204 });
 }
+
+async function allowed(limiter, req) { return (await limiter.limit({ key: req.headers.get("CF-Connecting-IP") || "none" })).success; }
 
 // ---- access ----
 const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -137,7 +142,7 @@ function fmt(n){return n.toLocaleString("en-IE")}function sum(a){return a.reduce
 function nice(d,w){return new Date(d+"T12:00").toLocaleDateString("en-IE",w?{weekday:"short",day:"numeric",month:"short"}:{day:"numeric",month:"short"})}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function gate(){$("dash").hidden=true;$("gate").hidden=false;$("pw").autocomplete=code?"new-password":"current-password";
-if(code){$("gt").textContent="Choose a password";$("gs").textContent="At least 8 characters. You'll use it to open this page on any phone or computer.";$("go").textContent="Save and open my stats"}else{$("gt").textContent="Sign in";$("gs").textContent="Your Leaving Cert link stats.";$("go").textContent="Sign in"}}
+if(code){$("gt").textContent="Choose a password";$("gs").textContent="At least 10 characters. You'll use it to open this page on any phone or computer.";$("go").textContent="Save and open my stats"}else{$("gt").textContent="Sign in";$("gs").textContent="Your Leaving Cert link stats.";$("go").textContent="Sign in"}}
 function post(p,b){return fetch(p,{method:"POST",body:JSON.stringify(b||{})})}
 $("f").onsubmit=function(e){e.preventDefault();$("msg").textContent="";post(code?"/setup":"/login",{code:code,password:$("pw").value}).then(function(r){return r.json().then(function(j){
 if(r.ok||r.status===409){code=null;history.replaceState(null,"","/")}if(r.ok){$("pw").value="";load()}else{if(r.status===409)gate();$("msg").textContent=j.error}})}).catch(function(){$("msg").textContent="Couldn't connect. Try again."})};
