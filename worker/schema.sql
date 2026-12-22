@@ -1,0 +1,5 @@
+-- One row per day and app. Nothing about the visitor is stored.
+CREATE TABLE IF NOT EXISTS opens (day TEXT NOT NULL, app TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, app));
+CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS failures (at INTEGER NOT NULL);
